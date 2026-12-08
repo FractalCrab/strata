@@ -1,4 +1,4 @@
-use crate::Timestamp;
+use crate::{Result, SpineRow, StrataError, Timestamp};
 use serde::{Deserialize, Serialize};
 
 /// Which records a historical read may see.
@@ -39,6 +39,9 @@ pub struct JoinOptions {
     /// Use `<` instead of `<=` against the spine time, for spines whose
     /// decision shares a timestamp with data that must not count.
     pub strict: bool,
+    /// Run a mode that is unsafe for some spine rows anyway. Checked by
+    /// [`JoinOptions::validate`]; the raw join functions do not check it.
+    pub allow_leakage: bool,
 }
 
 impl JoinOptions {
@@ -63,5 +66,97 @@ impl JoinOptions {
     pub fn strict(mut self) -> Self {
         self.strict = true;
         self
+    }
+
+    /// Allow a mode that is not training-safe for every spine row.
+    pub fn allow_leakage(mut self) -> Self {
+        self.allow_leakage = true;
+        self
+    }
+
+    /// Check the options against a spine before joining.
+    ///
+    /// Refuses `Latest`, and `AsOfKnowledge(K)` when any spine row is earlier
+    /// than `K`, unless `allow_leakage` is set; refuses a negative TTL.
+    /// Every entry point that takes user input (the facade, the Python
+    /// bindings, the server) calls this.
+    pub fn validate(&self, spine: &[SpineRow]) -> Result<()> {
+        if let Some(ttl) = self.ttl_micros
+            && ttl < 0
+        {
+            return Err(StrataError::InvalidInput(format!(
+                "ttl must not be negative, got {ttl}µs"
+            )));
+        }
+        if self.allow_leakage {
+            return Ok(());
+        }
+        match self.mode {
+            ReadMode::PointInTime => Ok(()),
+            ReadMode::Latest => Err(StrataError::LeakageRefused(
+                "mode 'latest' is not training-safe; pass allow_leakage=True to use it anyway"
+                    .into(),
+            )),
+            ReadMode::AsOfKnowledge(k) => {
+                if spine.iter().any(|row| row.ts < k) {
+                    Err(StrataError::LeakageRefused(
+                        "mode 'as_of_knowledge' is not training-safe for spine rows earlier than \
+                         the cutoff; pass allow_leakage=True to use it anyway"
+                            .into(),
+                    ))
+                } else {
+                    Ok(())
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::EntityKey;
+
+    fn rows(ts: &[i64]) -> Vec<SpineRow> {
+        ts.iter()
+            .map(|&t| SpineRow::new(EntityKey(1), Timestamp(t)))
+            .collect()
+    }
+
+    #[test]
+    fn point_in_time_is_always_allowed() {
+        assert!(
+            JoinOptions::point_in_time()
+                .validate(&rows(&[0, 5]))
+                .is_ok()
+        );
+    }
+
+    #[test]
+    fn latest_needs_opt_in() {
+        let opts = JoinOptions::point_in_time().with_mode(ReadMode::Latest);
+        assert!(matches!(
+            opts.validate(&rows(&[1])),
+            Err(StrataError::LeakageRefused(_))
+        ));
+        assert!(opts.allow_leakage().validate(&rows(&[1])).is_ok());
+    }
+
+    #[test]
+    fn as_of_knowledge_is_refused_only_for_rows_before_the_cutoff() {
+        let opts = JoinOptions::point_in_time().with_mode(ReadMode::AsOfKnowledge(Timestamp(10)));
+        assert!(opts.validate(&rows(&[10, 20])).is_ok());
+        assert!(opts.validate(&rows(&[9, 20])).is_err());
+    }
+
+    #[test]
+    fn negative_ttl_is_rejected_even_with_opt_in() {
+        let opts = JoinOptions::point_in_time()
+            .with_ttl_micros(-1)
+            .allow_leakage();
+        assert!(matches!(
+            opts.validate(&[]),
+            Err(StrataError::InvalidInput(_))
+        ));
     }
 }

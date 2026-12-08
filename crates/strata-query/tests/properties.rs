@@ -43,6 +43,7 @@ fn options() -> impl Strategy<Value = JoinOptions> {
             mode,
             ttl_micros,
             strict,
+            allow_leakage: false,
         }
     })
 }

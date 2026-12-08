@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 2b794f1f8546771528e98fe457ed5a761b1aae8a44a85510c7bf64f20e4d5941 # shrinks to writes = [[(1, 0, 0, false), (1, 0, 0, false)], [(1, 0, 0, false)], [(0, 0, 0, false)], [(1, 3, -1, false)], [(0, 0, 0, false)], [(1, 3, -1, false)]], compactions = [None, None, None, None, None, Some(2), None, None], spine_rows = [(1, 3)], mode = 0, cutoff = 0, ttl = None, strict = false
+cc 31e578cf4b425d6ed71c05b544f1e0592c69c165fcac1146b06bfafba4f249db # shrinks to writes = [[(0, 0, 0, true)]], compactions = [None, None, None, None, None, None, None, None], spine_rows = [(0, 1)], mode = 0, cutoff = 0, ttl = None, strict = false

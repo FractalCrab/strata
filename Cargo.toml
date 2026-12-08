@@ -41,8 +41,18 @@ proptest = "1.12"
 criterion = "0.8"
 pyo3 = "0.30"
 
+# Storage (phase 2). Cloud backends are opt-in features of strata-storage.
+arrow = { version = "60", default-features = false }
+arrow-schema = { version = "60", features = ["serde"] }
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd"] }
+object_store = { version = "0.14", default-features = false }
+bytes = "1"
+futures = "0.3"
+tokio = { version = "1", features = ["rt", "macros"] }
+ulid = "3"
+url = "2"
+
 # Planned for later phases (see docs/architecture.md):
-# arrow, parquet, object_store, tokio   -> phase 2 (storage)
 # redis, dashmap                        -> phase 4 (online)
 # axum, tonic, tracing, prometheus      -> phase 4 (server)
 

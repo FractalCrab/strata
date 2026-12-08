@@ -6,11 +6,22 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
+[features]
+default = []
+s3 = ["strata-storage/s3"]
+gcs = ["strata-storage/gcs"]
+azure = ["strata-storage/azure"]
+
 [dependencies]
 strata-core.workspace = true
 strata-query.workspace = true
 strata-storage.workspace = true
 strata-online.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+proptest.workspace = true
+object_store.workspace = true
 
 [lints]
 workspace = true

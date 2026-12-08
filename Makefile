@@ -1,4 +1,4 @@
-.PHONY: test lint fmt dev pytest bench demo wheel all
+.PHONY: test lint fmt dev pytest bench demo store-demo wheel all
 
 all: lint test pytest
 
@@ -27,6 +27,9 @@ bench:
 
 demo:
 	cargo run --release -p strata --example leakage_demo
+
+store-demo:
+	cargo run --release -p strata --example store_demo
 
 wheel: .venv
 	. .venv/bin/activate && maturin build --release

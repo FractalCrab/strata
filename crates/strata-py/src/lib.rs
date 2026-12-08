@@ -17,11 +17,13 @@ fn entity_key(id: &str) -> u64 {
 ///
 /// Returns, for each spine row, the index of the winning record or None.
 /// Timestamps are integers in microseconds since the Unix epoch (UTC).
+/// Raises ValueError for `latest`, or `as_of_knowledge` with spine rows
+/// before the cutoff, unless `allow_leakage=True`.
 #[pyfunction]
 #[pyo3(signature = (
     spine_entities, spine_ts, rec_entities, rec_event_time, rec_knowledge_time,
     rec_tombstone=None, mode="point_in_time", knowledge_cutoff=None,
-    ttl_micros=None, strict=false, buckets=64
+    ttl_micros=None, strict=false, buckets=64, allow_leakage=false
 ))]
 #[allow(clippy::too_many_arguments)]
 fn asof_join(
@@ -37,6 +39,7 @@ fn asof_join(
     ttl_micros: Option<i64>,
     strict: bool,
     buckets: u16,
+    allow_leakage: bool,
 ) -> PyResult<Vec<Option<usize>>> {
     if spine_entities.len() != spine_ts.len() {
         return Err(PyValueError::new_err("spine columns differ in length"));
@@ -82,7 +85,12 @@ fn asof_join(
         mode,
         ttl_micros,
         strict,
+        allow_leakage,
     };
+    // The leakage guard and TTL check live in Rust so every entry point
+    // enforces them the same way.
+    opts.validate(&spine)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
     // Release the GIL: the join is pure Rust and may take a while.
     Ok(py.detach(|| asof_join_parallel(&spine, &records, &opts, buckets)))

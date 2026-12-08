@@ -60,6 +60,10 @@ mod tests {
             rows,
             known_at_range: (Timestamp(0), Timestamp(1)),
             event_time_range: (Timestamp(0), Timestamp(1)),
+            version: 1,
+            compacted: false,
+            write_ids: vec![],
+            bytes: 0,
         }
     }
 

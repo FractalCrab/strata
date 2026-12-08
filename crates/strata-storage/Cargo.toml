@@ -6,11 +6,28 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
+[features]
+default = []
+# Cloud backends. Local disk and in-memory stores are always available.
+s3 = ["object_store/aws"]
+gcs = ["object_store/gcp"]
+azure = ["object_store/azure"]
+
 [dependencies]
 strata-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-# Phase 2: arrow, parquet, object_store, tokio
+arrow.workspace = true
+arrow-schema.workspace = true
+parquet.workspace = true
+object_store = { workspace = true, features = ["fs"] }
+bytes.workspace = true
+futures.workspace = true
+ulid.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread"] }
 
 [lints]
 workspace = true

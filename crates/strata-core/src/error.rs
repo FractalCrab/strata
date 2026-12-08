@@ -18,6 +18,13 @@ pub enum StrataError {
     /// Input that breaks an invariant, such as mismatched column lengths.
     #[error("invalid input: {0}")]
     InvalidInput(String),
+    /// A read mode that can leak future information was requested for rows
+    /// where it is unsafe, without `allow_leakage`.
+    #[error("refused: {0}")]
+    LeakageRefused(String),
+    /// Object store, Parquet or Arrow failure.
+    #[error("storage: {0}")]
+    Storage(String),
     /// Filesystem or network failure.
     #[error(transparent)]
     Io(#[from] std::io::Error),

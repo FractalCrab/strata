@@ -21,6 +21,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test
       - run: cargo run --release -p strata --example leakage_demo
+      - run: cargo run --release -p strata --example store_demo
 
   python:
     strategy:
