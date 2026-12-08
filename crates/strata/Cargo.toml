@@ -1,0 +1,16 @@
+[package]
+name = "strata"
+description = "Strata: a time-travel feature store with point-in-time correct ML features."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+strata-core.workspace = true
+strata-query.workspace = true
+strata-storage.workspace = true
+strata-online.workspace = true
+
+[lints]
+workspace = true

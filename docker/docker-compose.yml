@@ -1,0 +1,28 @@
+# Local stack: Strata server + Redis (online store) + MinIO (S3-compatible offline store).
+# docker compose -f docker/docker-compose.yml up
+# The server itself is phase 4; Redis and MinIO are usable now for development.
+services:
+  strata:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports: ["8080:8080"]
+    environment:
+      STRATA_ROOT: s3://strata/store
+      STRATA_ONLINE_URL: redis://redis:6379
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: strata
+      AWS_SECRET_ACCESS_KEY: strata-dev-only
+    depends_on: [redis, minio]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      MINIO_ROOT_USER: strata
+      MINIO_ROOT_PASSWORD: strata-dev-only

@@ -1,0 +1,16 @@
+[package]
+name = "strata-storage"
+description = "Segments, catalog and compaction for Strata's offline store."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+strata-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Phase 2: arrow, parquet, object_store, tokio
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "strata"
+description = "Time-travel feature store: point-in-time correct ML features, Rust engine."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = []
+
+[project.optional-dependencies]
+polars = ["polars>=1.0"]
+dev = ["polars>=1.0", "pytest>=8", "pytest-benchmark>=4"]
+
+[tool.maturin]
+manifest-path = "crates/strata-py/Cargo.toml"
+python-source = "python"
+module-name = "strata._core"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

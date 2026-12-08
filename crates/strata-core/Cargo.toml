@@ -1,0 +1,14 @@
+[package]
+name = "strata-core"
+description = "Core types for Strata: timestamps, entity keys, bitemporal records, read modes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

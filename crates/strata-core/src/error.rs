@@ -1,0 +1,27 @@
+use thiserror::Error;
+
+/// Errors shared across Strata's library crates.
+#[derive(Debug, Error)]
+pub enum StrataError {
+    /// Another writer committed the same catalog version first.
+    #[error("commit conflict: version {version} already exists")]
+    CommitConflict {
+        /// The version this writer tried to create.
+        version: u64,
+    },
+    /// Data does not match the feature group's schema.
+    #[error("schema mismatch: {0}")]
+    SchemaMismatch(String),
+    /// A requested feature group, snapshot or feature does not exist.
+    #[error("not found: {0}")]
+    NotFound(String),
+    /// Input that breaks an invariant, such as mismatched column lengths.
+    #[error("invalid input: {0}")]
+    InvalidInput(String),
+    /// Filesystem or network failure.
+    #[error(transparent)]
+    Io(#[from] std::io::Error),
+}
+
+/// Shorthand for `Result<T, StrataError>`.
+pub type Result<T> = std::result::Result<T, StrataError>;
